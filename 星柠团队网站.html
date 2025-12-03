@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>星柠团队 | 霓虹科技</title>
+<style>
+/* ===== 基础 ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:Arial,Helvetica,sans-serif;background:#000;color:#f0f0f0;overflow-x:hidden}
+
+/* ===== 背景特效层级 ===== */
+#particles,#binaryRain{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+/* ===== 主容器（高于背景） ===== */
+.main-container{position:relative;z-index:10;display:flex;flex-direction:column;min-height:100%}
+
+/* ===== 版头 ===== */
+.header{text-align:center;padding:20px 15px;background:rgba(0,0,0,.5);backdrop-filter:blur(10px);border-bottom:2px solid #00ffff}
+.header h1{font-size:2.2rem;background:linear-gradient(45deg,#00ffff,#ff00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header .desc{font-size:.9rem;color:#ccc}
+
+/* ===== 导航 ===== */
+.nav{display:flex;justify-content:center;gap:12px;padding:10px 0;background:rgba(0,0,0,.4);backdrop-filter:blur(10px)}
+.nav button{background:transparent;border:1px solid #00ffff;color:#00ffff;padding:6px 14px;border-radius:20px;font-size:.85rem;cursor:pointer;transition:.3s}
+.nav button.active{background:#00ffff;color:#000}
+
+/* ===== 内容区 ===== */
+.content{padding:20px;flex:1;display:flex;align-items:center;justify-content:center}
+.table-box{background:rgba(255,255,255,.05);border:1px dashed #00ffff;border-radius:12px;width:100%;max-width:800px;padding:25px;backdrop-filter:blur(10px)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:10px;border:1px dashed #00ffff;text-align:center;color:#00ffff}
+
+/* ===== 固定页脚 ===== */
+.footer{padding:15px;text-align:center;background:rgba(0,0,0,.5);backdrop-filter:blur(10px);border-top:2px solid #00ffff}
+.footer-txt{font-size:.8rem;color:#ccc;margin-bottom:8px}
+.img-box{display:inline-block;width:240px;height:140px;background:rgba(255,255,255,.07);border:1px dashed #00ffff;border-radius:6px;overflow:hidden}
+.img-box img{width:100%;height:100%;object-fit:cover}
+
+/* ===== 响应 ===== */
+@media(max-width:600px){.header h1{font-size:1.8rem}}
+</style>
+</head>
+
+<body>
+<!-- ===== 背景特效 ===== -->
+<canvas id="particles"></canvas>
+<div id="binaryRain"></div>
+
+<!-- ===== 主容器（保证在背景之上） ===== -->
+<div class="main-container">
+  <!-- 版头 -->
+  <header class="header">
+    <h1>星柠团队</h1>
+    <p class="desc">星柠出品，必属精品！</p>
+  </header>
+
+  <!-- 导航 -->
+  <nav class="nav">
+    <button class="active" data-tab="member">团队成员</button>
+    <button data-tab="work">团队作品</button>
+    <button data-tab="tutorial">电路教程</button>
+    <button data-tab="community">社区</button>
+  </nav>
+
+  <!-- 内容 -->
+  <div class="content">
+    <div id="tableBox" class="table-box">
+      <table>
+        <thead><tr><th>此处填写</th><th>此处填写</th><th>此处填写</th></tr></thead>
+        <tbody><tr><td>此处填写</td><td>此处填写</td><td>此处填写</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="footer-txt">此处填写——页脚文字</div>
+    <div class="img-box">
+      <img src="https://s1.imgse.com/20251220/pZeevAP.png" alt="星野低语主城">
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ========== 粒子连线 ========== */
+const canvas = document.createElement('canvas');
+canvas.id = 'particles';
+document.body.insertBefore(canvas, document.body.firstChild);
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const particles = [];
+const particleCount = 120;
+const maxDistance = 180;
+for (let i = 0; i < particleCount; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: (Math.random() - 0.5) * 1.5,
+    size: Math.random() * 3 + 1,
+    opacity: Math.random() * 0.5 + 0.5
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,255,255,${p.opacity})`;
+    ctx.fill();
+  });
+  particles.forEach((p, i) => {
+    particles.slice(i + 1).forEach(q => {
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < maxDistance) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(0,255,255,${0.2 * (1 - d / maxDistance)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* ========== 二进制雨 ========== */
+const binaryRain = document.getElementById('binaryRain');
+const rainCanvas = document.createElement('canvas');
+binaryRain.appendChild(rainCanvas);
+const rainCtx = rainCanvas.getContext('2d');
+function resizeRain() {
+  rainCanvas.width = window.innerWidth;
+  rainCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeRain);
+resizeRain();
+
+const rainChars = ['0', '1'];
+const rainCount = 60;
+const rainDrops = [];
+for (let i = 0; i < rainCount; i++) {
+  rainDrops.push({
+    x: Math.random() * rainCanvas.width,
+    y: Math.random() * rainCanvas.height,
+    speed: Math.random() * 3 + 2,
+    size: Math.random() * 12 + 10
+  });
+}
+
+function animateRain() {
+  rainCtx.fillStyle = 'rgba(0,0,0,0.05)';
+  rainCtx.fillRect(0, 0, rainCanvas.width, rainCanvas.height);
+  rainDrops.forEach(d => {
+    d.y += d.speed;
+    if (d.y > rainCanvas.height) d.y = -d.size;
+    rainCtx.font = `${d.size}px monospace`;
+    rainCtx.fillStyle = 'rgba(0,255,255,0.25)';
+    rainCtx.fillText(rainChars[Math.floor(Math.random() * rainChars.length)], d.x, d.y);
+  });
+  requestAnimationFrame(animateRain);
+}
+animateRain();
+
+/* ========== 表格切换 ========== */
+const tables = {
+  member: `<table><thead><tr><th>姓名</th><th>职位</th><th>简介</th></tr></thead><tbody><tr><td>此处填写</td><td>此处填写</td><td>此处填写</td></tr></tbody></table>`,
+  work: `<table><thead><tr><th>作品名称</th><th>技术栈</th><th>备注</th></tr></thead><tbody><tr><td>此处填写</td><td>此处填写</td><td>此处填写</td></tr></tbody></table>`,
+  tutorial: `<table><thead><tr><th>教程标题</th><th>难度</th><th>时长</th></tr></thead><tbody><tr><td>此处填写</td><td>此处填写</td><td>此处填写</td></tr></tbody></table>`,
+  community: `<table><thead><tr><th>板块</th><th>话题数</th><th>最新回复</th></tr></thead><tbody><tr><td>此处填写</td><td>此处填写</td><td>此处填写</td></tr></tbody></table>`
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.nav button').forEach(btn => {
+    btn.addEventListener('click', function () {
+      const type = this.dataset.tab;
+      const box = document.getElementById('tableBox');
+      box.classList.remove('show');
+      setTimeout(() => {
+        box.innerHTML = tables[type] || tables.member;
+        box.classList.add('show');
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+      }, 300);
+    });
+  });
+});
+</script>
+</body>
+</html>
